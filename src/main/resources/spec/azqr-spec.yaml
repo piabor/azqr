@@ -1,0 +1,90 @@
+generatedPackageSuffix: "model"
+rootClass: "AzQRPayload"
+
+types:
+  AzQRPayload:
+    fields:
+      - { id: "39", name: "azqrSpecVersion", type: "String", format: "an", minLen: 6, maxLen: 6, required: true, status: "M", tlvType: "PRIMITIVE", order: 0 }
+      - { id: "40", name: "azqrUuid", type: "String", format: "an", minLen: 32, maxLen: 32, required: true, status: "M", tlvType: "PRIMITIVE", order: 1 }
+      - { id: "00", name: "emvQrVersion", type: "String", format: "n", minLen: 2, maxLen: 2, required: true, status: "M", tlvType: "PRIMITIVE", order: 2 }
+      - { id: "01", name: "qrType", type: "Integer", format: "n", minLen: 2, maxLen: 2, required: true, status: "M", tlvType: "PRIMITIVE", order: 3 }
+
+      - { id: "26", name: "mainData", type: "AzQRMainData", format: "-", minLen: 0, maxLen: 99, required: true, status: "M", tlvType: "TEMPLATE", order: 4 }
+      - { id: "27", name: "subjectIdentifier", type: "AzQRSubjectIdentifier", format: "-", minLen: 0, maxLen: 99, required: true, status: "M", tlvType: "TEMPLATE", order: 5 }
+      - { id: "28", name: "coordinates", type: "String", format: "n", minLen: 16, maxLen: 16, required: false, status: "O", tlvType: "PRIMITIVE", order: 6 }
+
+      - { id: "36", name: "ipsSpecificFields", type: "AzQRIpsSpecificFields", format: "-", minLen: 0, maxLen: 99, required: true, status: "M", tlvType: "TEMPLATE", order: 7 }
+      - { id: "37", name: "additionalData", type: "AzQRAdditionalData", format: "-", minLen: 0, maxLen: 99, required: false, status: "O", tlvType: "TEMPLATE", order: 8 }
+      - { id: "38", name: "invoicePayment", type: "AzQRInvoicePayment", format: "-", minLen: 0, maxLen: 99, required: false, status: "C", tlvType: "TEMPLATE", order: 9 }
+
+      - { id: "52", name: "merchantCategoryCode", type: "Integer", format: "n", minLen: 4, maxLen: 4, required: true, status: "M", tlvType: "PRIMITIVE", order: 10 }
+      - { id: "53", name: "transactionCurrency", type: "Integer", format: "n", minLen: 3, maxLen: 3, required: true, status: "M", tlvType: "PRIMITIVE", order: 11 }
+      - { id: "54", name: "transactionAmount", type: "java.math.BigDecimal", format: "ans", minLen: 1, maxLen: 13, required: false, status: "C", tlvType: "PRIMITIVE", order: 12 }
+
+      - { id: "55", name: "tipOrConvenienceIndicator", type: "Integer", format: "n", minLen: 2, maxLen: 2, required: false, status: "O", tlvType: "PRIMITIVE", order: 13 }
+      - { id: "56", name: "convenienceFeeFixed", type: "java.math.BigDecimal", format: "ans", minLen: 1, maxLen: 13, required: false, status: "C", tlvType: "PRIMITIVE", order: 14 }
+      - { id: "57", name: "convenienceFeePercentage", type: "java.math.BigDecimal", format: "ans", minLen: 2, maxLen: 5, required: false, status: "C", tlvType: "PRIMITIVE", order: 15 }
+
+      - { id: "58", name: "countryCode", type: "String", format: "a", minLen: 2, maxLen: 2, required: true, status: "M", tlvType: "PRIMITIVE", order: 16 }
+      - { id: "59", name: "merchantName", type: "String", format: "u", minLen: 1, maxLen: 25, required: true, status: "M", tlvType: "PRIMITIVE", order: 17 }
+      - { id: "60", name: "merchantCity", type: "String", format: "u", minLen: 1, maxLen: 15, required: true, status: "M", tlvType: "PRIMITIVE", order: 18 }
+      - { id: "61", name: "postalCode", type: "String", format: "ans", minLen: 1, maxLen: 10, required: false, status: "O", tlvType: "PRIMITIVE", order: 19 }
+
+      - { id: "62", name: "supplementaryData", type: "AzQRSupplementaryData", format: "-", minLen: 0, maxLen: 99, required: false, status: "O", tlvType: "TEMPLATE", order: 20 }
+      - { id: "64", name: "alternativeLanguage", type: "AzQRAlternativeLanguage", format: "-", minLen: 0, maxLen: 99, required: false, status: "O", tlvType: "TEMPLATE", order: 21 }
+
+      - { id: "63", name: "crc", type: "String", format: "an", minLen: 4, maxLen: 4, required: true, status: "M", tlvType: "CRC", order: 22 }
+
+  AzQRMainData:
+    fields:
+      - { id: "00", name: "versionNumber", type: "Integer", format: "n", minLen: 2, maxLen: 2, required: true, status: "M", tlvType: "PRIMITIVE", order: 0 }
+      - { id: "03", name: "qrUniqueId", type: "String", format: "an", minLen: 1, maxLen: 32, required: false, status: "C", tlvType: "PRIMITIVE", order: 1 }
+      - { id: "04", name: "terminalType", type: "Integer", format: "n", minLen: 2, maxLen: 2, required: true, status: "M", tlvType: "PRIMITIVE", order: 2 }
+      - { id: "06", name: "createdAt", type: "java.time.LocalDateTime", format: "n", minLen: 14, maxLen: 14, required: false, status: "O", tlvType: "PRIMITIVE", order: 3 }
+      - { id: "07", name: "expiresAt", type: "java.time.LocalDateTime", format: "n", minLen: 14, maxLen: 14, required: false, status: "O", tlvType: "PRIMITIVE", order: 4 }
+
+  AzQRSubjectIdentifier:
+    fields:
+      - { id: "00", name: "aliasType", type: "Integer", format: "n", minLen: 2, maxLen: 2, required: true, status: "M", tlvType: "PRIMITIVE", order: 0 }
+      - { id: "01", name: "aliasValue", type: "String", format: "ans", minLen: 1, maxLen: 35, required: true, status: "M", tlvType: "PRIMITIVE", order: 1 }
+      - { id: "02", name: "bankBic", type: "String", format: "an", minLen: 1, maxLen: 11, required: false, status: "C", tlvType: "PRIMITIVE", order: 2 }
+      - { id: "03", name: "objectId", type: "String", format: "an", minLen: 1, maxLen: 35, required: false, status: "O", tlvType: "PRIMITIVE", order: 3 }
+
+  AzQRIpsSpecificFields:
+    fields:
+      - { id: "00", name: "providerBicOrPseudoBic", type: "String", format: "an", minLen: 1, maxLen: 11, required: false, status: "O", tlvType: "PRIMITIVE", order: 0 }
+      - { id: "01", name: "operationCode", type: "String", format: "ans", minLen: 1, maxLen: 10, required: true, status: "M", tlvType: "PRIMITIVE", order: 1 }
+      - { id: "02", name: "transactionType", type: "Integer", format: "n", minLen: 3, maxLen: 3, required: true, status: "M", tlvType: "PRIMITIVE", order: 2 }
+      - { id: "03", name: "orderCount", type: "String", format: "u", minLen: 1, maxLen: 3, required: false, status: "C", tlvType: "PRIMITIVE", order: 3 }
+      - { id: "04", name: "authenticationValue", type: "String", format: "ans", minLen: 1, maxLen: 15, required: false, status: "O", tlvType: "PRIMITIVE", order: 4 }
+      - { id: "05", name: "email", type: "String", format: "ans", minLen: 1, maxLen: 25, required: false, status: "O", tlvType: "PRIMITIVE", order: 5 }
+
+  AzQRAdditionalData:
+    fields:
+      - { id: "04", name: "loyaltyNumber", type: "String", format: "ans", minLen: 1, maxLen: 25, required: false, status: "O", tlvType: "PRIMITIVE", order: 0 }
+      - { id: "06", name: "customerNumber", type: "String", format: "ans", minLen: 1, maxLen: 25, required: false, status: "O", tlvType: "PRIMITIVE", order: 1 }
+      - { id: "07", name: "terminalNumber", type: "String", format: "ans", minLen: 1, maxLen: 25, required: false, status: "C", tlvType: "PRIMITIVE", order: 2 }
+      - { id: "10", name: "pin", type: "String", format: "an", minLen: 7, maxLen: 7, required: false, status: "C", tlvType: "PRIMITIVE", order: 3 }
+      - { id: "11", name: "refundAttribute", type: "String", format: "a", minLen: 2, maxLen: 2, required: false, status: "C", tlvType: "PRIMITIVE", order: 4 }
+
+  AzQRInvoicePayment:
+    fields:
+      - { id: "00", name: "organizationCode", type: "Integer", format: "n", minLen: 6, maxLen: 6, required: true, status: "M", tlvType: "PRIMITIVE", order: 0 }
+      - { id: "01", name: "invoiceType", type: "String", format: "ans", minLen: 1, maxLen: 5, required: false, status: "C", tlvType: "PRIMITIVE", order: 1 }
+      - { id: "02", name: "invoiceNumber", type: "String", format: "ans", minLen: 1, maxLen: 35, required: false, status: "C", tlvType: "PRIMITIVE", order: 2 }
+      - { id: "03", name: "payerType", type: "String", format: "ans", minLen: 1, maxLen: 5, required: false, status: "C", tlvType: "PRIMITIVE", order: 3 }
+      - { id: "04", name: "payerCode", type: "String", format: "ans", minLen: 1, maxLen: 24, required: false, status: "C", tlvType: "PRIMITIVE", order: 4 }
+
+  AzQRSupplementaryData:
+    fields:
+      - { id: "03", name: "branchName", type: "String", format: "u", minLen: 1, maxLen: 25, required: false, status: "M", tlvType: "PRIMITIVE", order: 0 }
+      - { id: "08", name: "paymentPurpose", type: "String", format: "u", minLen: 1, maxLen: 35, required: false, status: "O", tlvType: "PRIMITIVE", order: 1 }
+      - { id: "09", name: "consumerDataRequest", type: "String", format: "ans", minLen: 1, maxLen: 3, required: false, status: "O", tlvType: "PRIMITIVE", order: 2 }
+      - { id: "10", name: "taxIdVoen", type: "String", format: "an", minLen: 10, maxLen: 10, required: false, status: "O", tlvType: "PRIMITIVE", order: 3 }
+      - { id: "11", name: "deliveryChannel", type: "Integer", format: "n", minLen: 3, maxLen: 3, required: false, status: "O", tlvType: "PRIMITIVE", order: 4 }
+
+  AzQRAlternativeLanguage:
+    fields:
+      - { id: "00", name: "languageCode", type: "String", format: "a", minLen: 2, maxLen: 2, required: true, status: "M", tlvType: "PRIMITIVE", order: 0 }
+      - { id: "01", name: "merchantNameAlt", type: "String", format: "u", minLen: 1, maxLen: 25, required: true, status: "M", tlvType: "PRIMITIVE", order: 1 }
+      - { id: "02", name: "merchantCityAlt", type: "String", format: "u", minLen: 1, maxLen: 15, required: false, status: "O", tlvType: "PRIMITIVE", order: 2 }

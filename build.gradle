@@ -1,0 +1,142 @@
+plugins {
+    id "java-library"
+    id "maven-publish"
+    id "signing"
+    id "io.github.gradle-nexus.publish-plugin" version "2.0.0"
+    id "checkstyle"
+}
+
+group = "com.piabor"
+version = "${libVersion}"
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+    withSourcesJar()
+    withJavadocJar()
+}
+
+test { useJUnitPlatform() }
+
+def generatedDir = layout.buildDirectory.dir("generated/sources/azqr/main/java")
+def specFile = file("${projectDir}/src/main/resources/spec/azqr-spec.yaml")
+def basePackage = "com.piabor.azqr"
+
+sourceSets {
+    azqrgen {
+        java.srcDir("src/azqrgen/java")
+    }
+    main {
+        java.srcDir(generatedDir)
+    }
+}
+
+dependencies {
+    azqrgenImplementation "com.fasterxml.jackson.core:jackson-databind:2.17.2"
+    azqrgenImplementation "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.2"
+    azqrgenImplementation "com.squareup:javapoet:1.13.0"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.3"
+}
+
+checkstyle {
+    toolVersion = "$checkstyleVersion"
+    configFile = file("${rootProject.projectDir}/checkstyle/checkstyle.xml")
+    ignoreFailures = false
+}
+
+tasks.register("generateAzQRSources", JavaExec) {
+    group = "build"
+    description = "Generates model classes from YAML spec"
+
+    classpath = sourceSets.azqrgen.runtimeClasspath
+    mainClass.set("com.piabor.azqr.SpecGenerator")
+
+    args(specFile.absolutePath, generatedDir.get().asFile.absolutePath, basePackage)
+
+    inputs.file(specFile)
+    outputs.dir(generatedDir)
+}
+
+tasks.named("compileJava") { dependsOn("generateAzQRSources") }
+
+tasks.named("sourcesJar") {
+    dependsOn("generateAzQRSources")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.named("javadocJar") { dependsOn("generateAzQRSources") }
+
+tasks.named("checkstyleMain") {
+    exclude("**/com/piabor/azqr/model/**")
+}
+
+tasks.withType(Javadoc).configureEach {
+    exclude("**/com/piabor/azqr/model/**")
+    // prevent doclint failures from breaking javadocJar
+    options.addStringOption("Xdoclint:none", "-quiet")
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            pom {
+                name = "azqr"
+                description = "Generates model classes from YAML spec"
+                url = "https://github.com/piabor/azqr"
+
+                licenses {
+                    license {
+                        name = "Apache License, Version 2.0"
+                        url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+                    }
+                }
+
+                developers {
+                    developer {
+                        id = "piabor"
+                        name = "Emil Suleymanli"
+                    }
+                    developer {
+                        id = "narmin-h"
+                        name = "Narmin Huseynli"
+                    }
+                }
+
+                scm {
+                    url = "https://github.com/piabor/azqr"
+                    connection = "scm:git:https://github.com/piabor/azqr.git"
+                    developerConnection = "scm:git:ssh://git@github.com:piabor/azqr.git"
+                }
+            }
+        }
+    }
+}
+
+signing {
+    def signingKey = (findProperty("signingKey") ?: System.getenv("SIGNING_KEY"))?.toString()
+    def signingPassword = (findProperty("signingPassword") ?: System.getenv("SIGNING_PASSWORD"))?.toString()
+
+    if (signingKey && signingPassword) {
+        useInMemoryPgpKeys(signingKey, signingPassword)
+        sign(publishing.publications.mavenJava)
+    } else {
+        logger.warn("Signing is not configured. Maven Central releases require signing.")
+    }
+}
+
+nexusPublishing {
+    repositories {
+        sonatype {
+            nexusUrl.set(uri("https://ossrh-staging-api.central.sonatype.com/service/local/"))
+            snapshotRepositoryUrl.set(uri("https://central.sonatype.com/repository/maven-snapshots/"))
+            username.set(System.getenv("OSSRH_USERNAME"))
+            password.set(System.getenv("OSSRH_PASSWORD"))
+        }
+    }
+}
